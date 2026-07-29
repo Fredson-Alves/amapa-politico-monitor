@@ -12,7 +12,8 @@ Amapá Político Monitor
 """
 
 try:
-    from crewai_tools import SerperDevTool, tool
+    from crewai_tools import SerperDevTool
+    from crewai.tools import tool
 except ImportError:  # pragma: no cover - fallback para ambientes sem crewai_tools
     class SerperDevTool:
         def run(self, query: str) -> str:
@@ -53,6 +54,6 @@ def pesquisar_noticias_amapa(assunto: str) -> str:
     OR eleição OR corrupção OR operação policial
     """
 
-    resultado = _search.run(consulta)
+    resultado = _search.run(search_query=consulta)
 
     return resultado

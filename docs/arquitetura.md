@@ -1,391 +1,179 @@
-# Arquitetura do Sistema
+# Arquitetura
 
-# Amapá Político Monitor
+## Visão Geral
 
-Versão: 1.0
+O Amapá Político Monitor está consolidado, nesta baseline, como uma aplicação acadêmica em Python com interface Streamlit e dados mockados.
 
----
+A arquitetura preserva uma separação clara entre interface, aplicação, serviços, ferramentas e domínio. O desenho também mantém pontos de extensão para uma evolução futura com CrewAI, OpenAI, Serper ou outras fontes externas, mas nenhuma dessas integrações está ativa no fluxo mock atual.
 
-# Visão Geral
+## Camadas e Responsabilidades
 
-O **Amapá Político Monitor** é um sistema baseado em Inteligência Artificial desenvolvido para automatizar o monitoramento de notícias políticas relacionadas ao Estado do Amapá.
+### UI
 
-O projeto utiliza o framework **CrewAI** para orquestrar agentes especializados, responsáveis por coletar, verificar, classificar e organizar informações provenientes de fontes públicas (OSINT - Open Source Intelligence).
+Local: `src/amapa_politico_monitor/ui/`
 
-O objetivo é disponibilizar informações estruturadas para apoiar atividades de acompanhamento institucional.
+Responsabilidades:
 
----
+- renderizar a interface Streamlit;
+- receber filtros do usuário;
+- carregar dados mockados;
+- exibir métricas, tabela, detalhes e relatório simulado;
+- manter a demonstração local sem chamadas externas.
 
-# Objetivos da Arquitetura
+A UI não deve chamar OpenAI, Serper ou qualquer API externa diretamente. Quando o fluxo real for implementado, a UI deve conversar apenas com uma camada de aplicação ou serviço interno.
 
-A arquitetura foi concebida seguindo cinco princípios:
+### Aplicação e Orquestração
 
-- Modularidade
-- Baixo acoplamento
-- Alta coesão
-- Facilidade de manutenção
-- Facilidade de expansão
+Locais:
 
-Cada componente possui uma responsabilidade específica.
+- `src/amapa_politico_monitor/main.py`
+- `src/amapa_politico_monitor/crew.py`
+- `src/amapa_politico_monitor/crews/`
+- `src/amapa_politico_monitor/agents/`
+- `src/amapa_politico_monitor/tasks/`
 
----
+Responsabilidades:
 
-# Arquitetura Geral
+- organizar pontos de entrada;
+- preparar a futura orquestração com CrewAI;
+- representar agentes e tarefas de monitoramento;
+- manter o fluxo multiagente separado da interface.
+
+Na baseline mock, essa estrutura existe como base arquitetural e não é usada pela interface para executar um fluxo real com APIs externas.
+
+### Serviços
+
+Local: `src/amapa_politico_monitor/services/`
+
+Responsabilidades:
+
+- encapsular regras operacionais testáveis;
+- representar coleta simulada;
+- enriquecer notícias com regras determinísticas locais;
+- proteger o domínio de detalhes de integração.
+
+Serviços são o local adequado para coordenar chamadas a adaptadores no futuro, sempre com testes e mocks.
+
+### Ferramentas
+
+Local: `src/amapa_politico_monitor/tools/`
+
+Responsabilidades:
+
+- concentrar adaptadores de busca e ferramentas auxiliares;
+- servir como ponto de extensão para integrações futuras;
+- evitar que detalhes externos vazem para a UI.
+
+Qualquer integração futura com Serper, APIs públicas, scrapers ou mecanismos de busca deve entrar por esta fronteira, mediada por serviços ou orquestração.
+
+### Domínio
+
+Local: `src/amapa_politico_monitor/models/`
+
+Responsabilidades:
+
+- representar entidades centrais;
+- padronizar atributos de notícia;
+- manter dados independentes de Streamlit, CrewAI ou provedores externos.
+
+O modelo principal atual é `NewsItem`.
+
+### Configuração
+
+Locais:
+
+- `src/amapa_politico_monitor/settings.py`
+- `src/amapa_politico_monitor/config/`
+- `.env.example`
+
+Responsabilidades:
+
+- centralizar parâmetros;
+- expor listas determinísticas locais;
+- documentar variáveis esperadas sem versionar segredos.
+
+O arquivo `.env` nunca deve ser versionado.
+
+## Fluxo da Interface Mock
 
 ```text
-                         Internet
-                              │
-                              │
-                              ▼
-                 Ferramenta de Pesquisa
-                              │
-                              ▼
-                 Pesquisador OSINT
-                              │
-                              ▼
-               Verificador de Fontes
-                              │
-                              ▼
-        Classificador Político-Institucional
-                              │
-                              ▼
-          Redator do Relatório Executivo
-                              │
-                              ▼
-                 Relatório Final (Markdown)
+Usuário
+  ↓
+Streamlit UI
+  ↓
+Filtros locais
+  ↓
+get_mock_news()
+  ↓
+Lista de NewsItem simulados
+  ↓
+filter_news()
+  ↓
+Métricas, tabela, detalhe e relatório Markdown simulado
 ```
 
----
+Características do fluxo mock:
 
-# Organização do Projeto
+- dados carregados de `ui/mock_data.py`;
+- filtros executados em memória;
+- nenhuma chamada externa;
+- nenhum uso real de OpenAI;
+- nenhum uso real de Serper;
+- nenhum acionamento real de CrewAI pela UI.
+
+## Fluxo Futuro Real
 
 ```text
-src/
-└── amapa_politico_monitor/
-    │
-    ├── agents/
-    ├── crews/
-    ├── tasks/
-    ├── tools/
-    ├── services/
-    ├── models/
-    ├── utils/
-    │
-    ├── settings.py
-    ├── logger.py
-    ├── crew.py
-    └── main.py
+Usuário
+  ↓
+Streamlit UI
+  ↓
+Camada de aplicação
+  ↓
+Serviços de monitoramento
+  ↓
+Orquestração CrewAI
+  ↓
+Ferramentas/adaptadores externos
+  ↓
+Normalização para NewsItem
+  ↓
+Enriquecimento e classificação
+  ↓
+Persistência, relatório e retorno para UI
 ```
 
-Cada diretório possui uma responsabilidade bem definida.
-
----
-
-# Camadas da Aplicação
-
-## 1. Camada de Entrada
-
-Arquivo:
-
-```
-main.py
-```
-
-Responsável por:
-
-- iniciar a aplicação;
-- carregar configurações;
-- iniciar a Crew;
-- registrar logs;
-- tratar exceções.
-
----
-
-## 2. Camada de Orquestração
-
-Arquivo:
-
-```
-crews/political_monitor_crew.py
-```
-
-Responsável por:
-
-- criar os agentes;
-- criar as tarefas;
-- montar a Crew;
-- definir a ordem de execução.
-
----
-
-## 3. Camada de Agentes
-
-Diretório:
-
-```
-agents/
-```
-
-Cada agente representa um especialista.
-
-### Pesquisador OSINT
-
-Responsável pela coleta de informações.
-
----
-
-### Verificador de Fontes
-
-Valida:
-
-- links;
-- duplicidades;
-- consistência.
-
----
-
-### Classificador
-
-Organiza as notícias por categoria.
-
----
-
-### Redator
-
-Produz o relatório final.
-
----
-
-# Camada de Ferramentas
-
-Diretório
-
-```
-tools/
-```
-
-Contém ferramentas utilizadas pelos agentes.
-
-Exemplo:
-
-```
-Pesquisa Web
-```
-
-No futuro poderá conter:
-
-- RSS
-- APIs
-- Scrapers
-- Leitores de PDF
-- Banco de Dados
-
----
-
-# Camada de Serviços
-
-Diretório
-
-```
-services/
-```
-
-Reservado para integrações externas.
-
-Exemplos futuros:
-
-- Portal da Transparência
-- Diário Oficial
-- API do Senado
-- API da Câmara
-- APIs de notícias
-
----
-
-# Camada de Modelos
-
-Diretório
-
-```
-models/
-```
-
-Destinado à representação estruturada dos dados da aplicação.
-
-Exemplos futuros:
-
-- Notícia
-- Pessoa
-- Órgão
-- Município
-- Fonte
-
----
-
-# Camada Utilitária
-
-Diretório
-
-```
-utils/
-```
-
-Funções reutilizáveis.
-
-Exemplos:
-
-- normalização de texto;
-- datas;
-- validações;
-- exportações.
-
----
-
-# Configurações
-
-Arquivo
-
-```
-settings.py
-```
-
-Centraliza:
-
-- variáveis de ambiente;
-- caminhos;
-- modelos de IA;
-- diretórios.
-
----
-
-# Sistema de Logs
-
-Arquivo
-
-```
-logger.py
-```
-
-Responsável pelo registro de:
-
-- inicialização;
-- execução;
-- erros;
-- exceções.
-
-Os logs ficam em:
-
-```
-logs/
-```
-
----
-
-# Fluxo de Execução
+Regras para o fluxo futuro:
+
+- a UI não chama provedores externos diretamente;
+- credenciais ficam fora do código e fora do Git;
+- chamadas reais devem ser isoladas em ferramentas/adaptadores;
+- serviços devem permitir testes com mocks;
+- falhas externas devem ser tratadas sem quebrar a interface;
+- qualquer integração com OpenAI, Serper ou CrewAI real deve ser introduzida em etapa própria.
+
+## Separação de Responsabilidades
 
 ```text
-main.py
-
-↓
-
-PoliticalMonitorCrew
-
-↓
-
-Pesquisador
-
-↓
-
-Verificador
-
-↓
-
-Classificador
-
-↓
-
-Redator
-
-↓
-
-Relatório Final
+ui/          apresentação e interação local
+services/    regras de aplicação e coordenação testável
+tools/       adaptadores e pontos de integração
+models/      estruturas de domínio
+agents/      papéis especializados futuros
+tasks/       tarefas futuras da orquestração
+crews/       composição futura do fluxo CrewAI
+config/      listas e configurações determinísticas
 ```
 
----
+Essa separação permite manter a baseline mock estável enquanto o projeto evolui para integrações reais com menor acoplamento.
 
-# Fluxo de Dados
+## Estado da Baseline
 
-```text
-Internet
+Estado validado:
 
-↓
-
-Pesquisa
-
-↓
-
-Lista de Notícias
-
-↓
-
-Validação
-
-↓
-
-Classificação
-
-↓
-
-Relatório
-
-↓
-
-Arquivo Markdown
-```
-
----
-
-# Padrões de Projeto Utilizados
-
-O projeto utiliza conceitos inspirados em:
-
-- Factory
-- Separation of Concerns
-- Modular Architecture
-- Single Responsibility Principle (SRP)
-- Dependency Organization
-
----
-
-# Escalabilidade
-
-A arquitetura foi preparada para permitir a inclusão de novos componentes sem alterações significativas na estrutura existente.
-
-Exemplos de evolução:
-
-- novos agentes especializados;
-- novas ferramentas de busca;
-- integração com APIs institucionais;
-- persistência em banco de dados;
-- geração de dashboards;
-- notificações automáticas;
-- exportação para PDF, HTML e JSON.
-
----
-
-# Segurança
-
-O sistema foi projetado para utilizar:
-
-- variáveis de ambiente para armazenamento de credenciais;
-- arquivos `.env` não versionados;
-- logs separados da aplicação;
-- segregação entre código e configuração.
-
----
-
-# Considerações Finais
-
-Esta arquitetura privilegia simplicidade, organização e possibilidade de crescimento incremental.
-
-O projeto foi estruturado para evoluir de um monitorador de notícias para uma plataforma de monitoramento de fontes abertas, preservando a modularidade e facilitando futuras integrações.
+- aplicação Streamlit funcional em modo mock;
+- execução oficial por `streamlit run src/amapa_politico_monitor/ui/app.py`;
+- endereço local padrão `http://127.0.0.1:8501/`;
+- suíte com 29 testes aprovados;
+- nenhuma chamada externa realizada;
+- nenhum comportamento funcional alterado durante a consolidação documental.

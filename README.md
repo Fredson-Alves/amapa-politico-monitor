@@ -1,278 +1,157 @@
 # Amapá Político Monitor
 
-Sistema inteligente para monitoramento de notícias políticas públicas do Estado do Amapá, desenvolvido com Python, CrewAI e princípios de OSINT.
+Baseline acadêmica estável para monitoramento demonstrativo de notícias políticas públicas do Estado do Amapá.
 
-Versão atual: v1.0.0-academic (Release Candidate)
-
----
-
-## Objetivo Geral
-
-O Amapá Político Monitor tem como finalidade apoiar o acompanhamento de informações públicas relacionadas ao cenário político e institucional do Amapá, organizando notícias em um fluxo estruturado de coleta, análise e geração de relatórios.
-
-O projeto foi concebido para uso acadêmico, institucional e experimental, com foco em clareza arquitetural, simplicidade e rastreabilidade.
+Versão documental consolidada: `v1.0.0-mock`
 
 ---
 
-## Principais Características
+## Objetivo
 
-- Arquitetura multiagente com CrewAI
-- Coleta de notícias em fluxo estruturado
-- Modelo de domínio padronizado para notícias
-- Enriquecimento determinístico de dados
-- Geração de relatório em Markdown
-- Interface acadêmica com Streamlit e dados simulados
-- Testes automatizados
-- Documentação técnica e acadêmica
+O Amapá Político Monitor tem como objetivo demonstrar, em ambiente acadêmico, um fluxo organizado para acompanhamento de notícias políticas e institucionais do Amapá.
+
+Nesta baseline, o projeto prioriza clareza arquitetural, execução local, interface demonstrativa e testes automatizados. A aplicação não realiza coleta real na internet, não chama OpenAI, não chama Serper e não executa integrações externas.
 
 ---
 
-## Arquitetura do Sistema
+## Arquitetura Atual
 
-O projeto segue uma arquitetura em camadas, com separação entre:
+A versão atual combina:
 
-- agentes: execução de papéis especializados;
-- tasks: definição das atividades do fluxo;
-- crews: composição do processo;
-- services: encapsulamento da lógica operacional;
-- models: representação formal do domínio;
-- tools: integração com mecanismos de busca;
-- settings e logger: configuração e registro de execução.
+- Python como base da aplicação;
+- Streamlit como interface local demonstrativa;
+- CrewAI como referência arquitetural para futura orquestração multiagente;
+- serviços Python para coleta simulada e enriquecimento determinístico;
+- modelo de domínio `NewsItem` para representar notícias;
+- dados mockados na camada de UI.
 
-A estrutura principal está localizada em [src/amapa_politico_monitor](src/amapa_politico_monitor).
+A estrutura principal está em [src/amapa_politico_monitor](src/amapa_politico_monitor).
 
----
+Camadas principais:
 
-## Fluxo de Funcionamento
-
-1. A aplicação recebe uma consulta relacionada ao contexto político do Amapá.
-2. O serviço de coleta prepara e organiza os dados de entrada.
-3. O modelo NewsItem representa a notícia de forma padronizada.
-4. O serviço de enriquecimento adiciona informações determinísticas de domínio.
-5. Os agentes executam o fluxo definido pela crew.
-6. O resultado é apresentado em relatório, logs e interface acadêmica.
+- `ui/`: interface Streamlit e dados simulados;
+- `models/`: entidades de domínio;
+- `services/`: regras operacionais testáveis;
+- `agents/`, `tasks/` e `crews/`: estrutura preparada para fluxos com CrewAI;
+- `tools/`: ponto de extensão para futuras ferramentas;
+- `config/`: listas e parâmetros determinísticos locais.
 
 ---
 
-## Tecnologias Utilizadas
+## Dados Mockados e Chamadas Externas
 
-- Python 3.11+
-- CrewAI
-- Streamlit
-- Loguru
-- Python-dotenv
-- Requests
-- BeautifulSoup
-- Pandas
-- pytest
+Esta baseline usa apenas dados mockados definidos em `src/amapa_politico_monitor/ui/mock_data.py`.
 
----
+Não há chamadas reais para:
 
-## Como Executar
+- OpenAI;
+- Serper;
+- APIs de notícias;
+- mecanismos externos de busca;
+- serviços externos de coleta.
 
-### 1. Clone o repositório
-
-```bash
-git clone https://github.com/FredsonAlves/amapa-politico-monitor.git
-cd amapa-politico-monitor
-```
-
-### 2. Crie e ative o ambiente virtual
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-No Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-### 3. Instale as dependências
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Execute o ponto de entrada principal
-
-```bash
-python -m amapa_politico_monitor.main
-```
+As dependências podem existir no projeto para evolução futura, mas não são integradas ao fluxo mock validado nesta versão.
 
 ---
 
-## Como Executar os Testes
+## Execução Oficial
 
-```bash
-pytest -q
-```
-
-Os testes cobrem estrutura do projeto, importações, modelo de domínio, serviço de coleta e enriquecimento determinístico.
-
----
-
-## Como Executar a Interface Streamlit
+Com o ambiente virtual ativado e as dependências instaladas, execute:
 
 ```bash
 streamlit run src/amapa_politico_monitor/ui/app.py
 ```
 
-A interface acadêmica utiliza dados simulados para demonstrar filtros, estatísticas, detalhes de notícia e relatório em Markdown.
-
----
-
-## Deploy no Streamlit Community Cloud
-
-Para publicar o projeto manualmente no Streamlit Community Cloud, utilize as seguintes configurações:
-
-- Repositório: https://github.com/Fredson-Alves/amapa-politico-monitor
-- Branch: main
-- Main file path: src/amapa_politico_monitor/ui/app.py
-
-Instruções resumidas:
-
-1. Acesse o Streamlit Community Cloud e escolha "New app".
-2. Selecione o repositório acima e a branch main.
-3. Defina o caminho do arquivo principal como src/amapa_politico_monitor/ui/app.py.
-4. Mantenha o projeto sem secrets ou chaves de API e confirme que a interface roda apenas com dados mockados.
-5. Publique o app e valide a interface após o deploy.
-
----
-
-## Estrutura do Projeto
+Endereço local padrão:
 
 ```text
-amapa-politico-monitor/
-├── docs/
-├── logs/
-├── output/
-├── src/
-│   └── amapa_politico_monitor/
-│       ├── agents/
-│       ├── crews/
-│       ├── models/
-│       ├── services/
-│       ├── tasks/
-│       ├── tools/
-│       ├── ui/
-│       ├── config/
-│       ├── settings.py
-│       ├── logger.py
-│       ├── crew.py
-│       └── main.py
-├── tests/
-├── .env.example
-├── .gitignore
-├── pyproject.toml
-├── requirements.txt
-└── README.md
+http://127.0.0.1:8501/
 ```
 
-Documentação complementar:
+---
 
-- [docs/release-academica-v1.md](docs/release-academica-v1.md)
-- [docs/roadmap-v1.md](docs/roadmap-v1.md)
+## Funcionalidades Disponíveis
+
+- Interface Streamlit local;
+- filtros por termo, período, município e categoria;
+- métricas resumidas de notícias, municípios, órgãos e categorias;
+- tabela de resultados simulados;
+- detalhe individual de notícia;
+- relatório simulado em Markdown;
+- aba institucional "Sobre o Projeto";
+- serviços de coleta simulada e enriquecimento determinístico cobertos por testes.
 
 ---
 
-## Arquitetura dos Agentes
+## Testes
 
-O sistema é composto por agentes especializados com papéis bem definidos:
+Comando:
 
-- Pesquisador OSINT: identifica notícias públicas relevantes.
-- Verificador de Fontes: organiza e valida as referências encontradas.
-- Classificador Político-Institucional: categoriza as notícias pelo contexto institucional.
-- Redator de Relatório: consolida as informações em um relatório objetivo.
+```bash
+pytest -q
+```
 
----
+Resultado validado da baseline:
 
-## Serviços e Modelo de Domínio
+```text
+29 passed
+```
 
-O projeto utiliza:
-
-- NewsCollectionService: camada de coleta de notícias.
-- NewsEnrichmentService: enriquecimento determinístico de dados.
-- NewsItem: modelo oficial de representação da notícia.
+A suíte cobre estrutura do projeto, importações, modelo de domínio, configuração de municípios, serviços de coleta e enriquecimento, além da configuração esperada para deploy Streamlit.
 
 ---
 
-## Roadmap
+## Segurança
 
-A evolução do projeto está organizada em:
+Nunca versionar o arquivo `.env`.
 
-- Versão 1.0: estrutura estável, agentes, coleta, relatório Markdown, logs e testes básicos.
-- Versão 1.1: melhoria da coleta, normalização de resultados e saída JSON.
-- Versão 2.0: múltiplas fontes, histórico, agendamento e interface mais completa.
+Use `.env.example` apenas como referência de variáveis esperadas. Valores reais, tokens, chaves de API e segredos locais devem permanecer fora do controle de versão.
 
-Consulte [docs/roadmap-v1.md](docs/roadmap-v1.md) para mais detalhes.
-
----
-
-## Decisões Arquiteturais
-
-As principais decisões de arquitetura foram:
-
-- manter a estrutura simples e modular;
-- preservar a organização em camadas;
-- centralizar configurações em settings;
-- evitar dependência de YAML para o fluxo principal;
-- manter o backend separado da interface acadêmica;
-- priorizar testabilidade e clareza sobre complexidade.
-
----
-
-## Uso de Inteligência Artificial no Desenvolvimento
-
-Este projeto foi desenvolvido com apoio de ferramentas de IA em diferentes papéis:
-
-- ChatGPT como arquiteto: auxiliou na organização conceitual, definição de estrutura e revisão de decisões de design.
-- Codex como desenvolvedor: contribuiu com implementação, refatoração e geração de código alinhado ao escopo definido.
-- Revisão técnica humana: todas as alterações foram avaliadas para garantir consistência arquitetural, segurança e alinhamento com os objetivos do projeto.
+O `.gitignore` deve manter, no mínimo, padrões para `.env`, `.venv/`, cache Python, arquivos `.pyc`, `.pytest_cache/`, `logs/` e `output/`.
 
 ---
 
 ## Limitações Atuais
 
-- o fluxo de coleta depende de mecanismos de busca disponíveis no ambiente de execução;
-- o enriquecimento é determinístico e não substitui análise semântica mais sofisticada;
-- a versão atual prioriza estrutura, estabilidade e apresentação acadêmica sobre funcionalidades avançadas;
-- não há persistência, histórico extensivo ou interface operacional completa nesta release.
+- a interface apresenta dados simulados;
+- não há coleta real de notícias;
+- não há persistência em banco de dados;
+- não há histórico operacional;
+- não há autenticação de usuários;
+- não há integração ativa com OpenAI, Serper ou CrewAI real;
+- o relatório exibido é demonstrativo;
+- o escopo atual é acadêmico e não substitui análise institucional formal.
 
 ---
 
-## Trabalhos Futuros
+## Próximos Passos
 
-- melhoria da qualidade da coleta;
-- normalização mais robusta de resultados;
-- exportação em JSON e outros formatos;
-- fortalecimento da suíte de testes;
-- evolução para versões posteriores com maior cobertura funcional e operacional.
+- definir contrato para fluxo real de coleta;
+- isolar adaptadores externos antes de ativar qualquer API;
+- implementar configuração segura de credenciais;
+- ampliar testes para integrações futuras com mocks;
+- adicionar persistência e histórico quando o fluxo real for aprovado;
+- evoluir relatórios para formatos exportáveis;
+- documentar critérios de validação de fontes públicas.
+
+---
+
+## Documentação Complementar
+
+- [docs/arquitetura.md](docs/arquitetura.md)
+- [docs/prompts_codex.md](docs/prompts_codex.md)
+- [docs/status_projeto.md](docs/status_projeto.md)
+- [docs/release-academica-v1.md](docs/release-academica-v1.md)
+- [docs/roadmap-v1.md](docs/roadmap-v1.md)
 
 ---
 
-## Licença
+## Aviso
 
-Este projeto está licenciado sob a licença MIT.
-
----
+Este projeto destina-se exclusivamente ao monitoramento demonstrativo de informações públicas em contexto acadêmico. As informações apresentadas nesta baseline são simuladas e não substituem procedimentos formais de análise, verificação ou investigação.
 
 ## Autor
 
 Fredson Alves
 
 GitHub: https://github.com/FredsonAlves
-
----
-
-## Agradecimentos
-
-Agradeço à comunidade acadêmica, aos materiais de referência em IA aplicada e à estrutura de desenvolvimento colaborativo que possibilitou a consolidação desta primeira release do projeto.
-
----
-
-## Aviso
-
-Este projeto destina-se exclusivamente ao monitoramento de informações públicas obtidas de fontes abertas (OSINT). As informações produzidas não substituem procedimentos formais de análise, verificação ou investigação conduzidos pelos órgãos competentes.

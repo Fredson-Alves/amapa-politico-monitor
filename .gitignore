@@ -7,14 +7,21 @@ venv/
 env/
 
 __pycache__/
+**/__pycache__/
+*.pyc
 *.py[cod]
 *.pyo
 *.pyd
 *.so
+.pytest_cache/
 
+output/
+!output/
 output/*
 !output/.gitkeep
 
+logs/
+!logs/
 logs/*
 !logs/.gitkeep
 
